@@ -51,5 +51,5 @@
         "temp/": true,
         "Temp/": true
     },
-    "dotnet.defaultSolution": "Tiny-Garden.sln"
+    "dotnet.defaultSolution": "Tiny-Garden-Unity-3D-Game.sln"
 }

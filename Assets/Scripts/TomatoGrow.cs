@@ -15,6 +15,10 @@ public class TomatoGrow : MonoBehaviour
     public Transform[] plantPositions; // Spawn points
     public float growTime = 3f;
 
+    [Header("Interaction settings")]
+    public float maxDistance = 2f;
+
+
     private GameObject[] currentPlants; 
     private int growStage = 0;
     private int crateCount = 0;
@@ -25,21 +29,48 @@ public class TomatoGrow : MonoBehaviour
         currentPlants = new GameObject[plantPositions.Length];
     }
 
+
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.E))
         {
-            if (growStage == 0 && !fullyGrown)
+            if (IsPlayerClose())
             {
-                // Start growing cycle
-                StartCoroutine(GrowTomatoes());
+                if (growStage == 0 && !fullyGrown)
+                {
+                    // Start growing cycle
+                    StartCoroutine(GrowTomatoes());
+                }
+                else if (fullyGrown)
+                {
+                    // Harvest tomatoes
+                    HarvestTomatoes();
+                }
             }
-            else if (fullyGrown)
+            else
             {
-                // Harvest tomatoes
-                HarvestTomatoes();
+                Debug.Log("You are too far to interact with the farm.");
+            }
+
+        }
+    }
+
+    bool IsPlayerClose()
+    {
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player == null) return false;
+
+        Vector3 direction = (transform.position - player.transform.position).normalized;
+        float distance = Vector3.Distance(player.transform.position, transform.position);
+
+        if (Physics.Raycast(player.transform.position, direction, out RaycastHit hit, maxDistance))
+        {
+            if (hit.transform == transform)
+            {
+                return true; // Player is close and facing the farm
             }
         }
+        return distance <= maxDistance;
     }
 
     IEnumerator GrowTomatoes()
@@ -53,6 +84,7 @@ public class TomatoGrow : MonoBehaviour
 
         growStage = 5;
         fullyGrown = true; // Plant is ready to harvest
+        PrintStage();
     }
 
     IEnumerator GrowStage(GameObject model)
@@ -64,12 +96,14 @@ public class TomatoGrow : MonoBehaviour
             currentPlants[i] = Instantiate(model, plantPositions[i].position, plantPositions[i].rotation, plantPositions[i]);
         }
 
+        PrintStage();
         growStage++;
         yield return new WaitForSeconds(growTime);
     }
 
     void HarvestTomatoes()
     {
+        PrintStage("Harvesting...");
         ClearPlants();
 
         // Spawn crate
@@ -82,6 +116,7 @@ public class TomatoGrow : MonoBehaviour
         // Reset for next growth cycle
         growStage = 0;
         fullyGrown = false;
+        PrintStage("Harvested");
     }
 
     void ClearPlants()
@@ -92,5 +127,22 @@ public class TomatoGrow : MonoBehaviour
                 Destroy(currentPlants[i]);
         }
     }
+
+    void PrintStage(string customStage = "")
+    {
+        if (!string.IsNullOrEmpty(customStage))
+        {
+            Debug.Log(customStage);
+            return;
+        }
+
+        if (growStage == 0)
+            Debug.Log("Planting...");
+        else if (growStage < 5)
+            Debug.Log("Growing...");
+        else 
+            Debug.Log("Ready to Harvest!");
+    }
+
 }
 

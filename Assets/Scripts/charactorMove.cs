@@ -31,4 +31,13 @@ public class PlayerMovement : MonoBehaviour
         // but preserve the Rigidbody's current Y velocity (gravity/falling).
         rb.velocity = new Vector3(desiredVelocity.x, rb.velocity.y, desiredVelocity.z);
     }
+
+    void OnCollisionEnter(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("farm_soil"))
+        {
+            Debug.Log("You are hitting the farm");
+        }
+        
+    }
 }
